@@ -1,0 +1,51 @@
+{
+  "departments": [
+    {
+      "dept_id": "CON",
+      "name": "Contracts",
+      "custom_prompt": "Extract the Company Name and Contract Number specifically.",
+      "target_extensions":[".pdf", ".py", ".docx", ".csv"],
+      "folders": [
+        "../bank/Contracts",
+        ""
+      ]
+      
+    },
+    {
+      "dept_id": "FIN",
+      "name": "Finance",
+      "custom_prompt": "Focus on Document ID and Expense Title.",
+      "target_extensions":[".pdf", ".py", ".docx"],
+      "folders": [
+        "../bank/Finance"
+      ]
+    },
+    {
+      "dept_id": "SEC",
+      "name": "Security",
+      "custom_prompt": "Identify the Location/Zone and the Count/Quantity.",
+      "target_extensions":[".pdf", ".py", ".docx"],
+      "folders": [
+        ""
+      ]
+    },
+    {
+      "dept_id": "PRO",
+      "name": "Procurement",
+      "custom_prompt": "Extract Item Name and Part Number (P/N) accurately.",
+      "target_extensions":[".pdf", ".py", ".docx"],
+      "folders": [
+        ""
+      ]
+    },
+    {
+      "dept_id": "IT",
+      "name": "Information and technology",
+      "custom_prompt": "Extract Item Name and Part Number (P/N) accurately.",
+      "target_extensions":[".pdf", ".py", ".csv"],
+      "folders": [
+        "../bank/IT"
+      ]
+    }
+  ]
+}
