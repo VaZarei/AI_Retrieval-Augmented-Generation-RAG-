@@ -1,45 +1,43 @@
-import sys
-import os
+from config.setting import Setting
 from src.dal.config_repository import ConfigRepository
 from src.dal.redis_client import RedisStateClient
 from src.bll.scanner_service import IngestionOrchestrator
 from src.bll.hash_bloom_process import HashBloomCheck
-# اضافه کردن مسیر جاری به PYTHONPATH برای شناسایی پکیج src
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
-
+from src.bll.models import FileOutputSchema
+from src.bll.description_service import DescriptionService
 
 
 
 def main():
-    """
-    نقطه ورود اصلی سیستم RAG برای شرکت نفت.
-    این لایه (Presentation Layer) مسئولیتی در قبال منطق اسکن ندارد 
-    و فقط خروجی غنی‌شده را مصرف می‌کند.
-    """
-    
-    # ۱. تنظیمات اولیه لایه‌های داده
-    # مسیر فایل جی‌سون دپارتمان‌ها
-    CONFIG_PATH = "config/departments.json"
     
   
-    config_repo = ConfigRepository(CONFIG_PATH)
+    config_repo = ConfigRepository(Setting.config_path)
     redis_client = RedisStateClient()
     
-    # ۲. ایجاد ارکستراتور (لایه منطق تجاری)
+   
     orchestrator = IngestionOrchestrator(config_repo, redis_client)
-
+    description_maker = DescriptionService()
     
     file_count = 0
     for file_payload in orchestrator.stream_new_files():
-        # ----------------------------------------------------------------------------   
-        hash_bloom_instance = HashBloomCheck("./data/bloom_filter_storage.bin")
+        obj = FileOutputSchema(**file_payload)
+        # ----------------------------------------------------------------------------
+        
+        
+        
+        
+
+
+
+
+        hash_bloom_instance = HashBloomCheck(Setting.bloom_filter_storage)
         if not hash_bloom_instance.bloom_check(file_payload['path']):
 
-            print(f"{file_count} : this file is not in bloom_filter : {file_payload['path']}")
-            # print(file_payload['description'])
+            answer = description_maker.file_description(file_payload['path'])
+            print("description: ", answer)
+           
        
-            
+        
       
         
 

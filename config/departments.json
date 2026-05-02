@@ -42,7 +42,7 @@
       "dept_id": "IT",
       "name": "Information and technology",
       "custom_prompt": "Extract Item Name and Part Number (P/N) accurately.",
-      "target_extensions":[".pdf", ".py", ".csv"],
+      "target_extensions":[".pdf", ".py", ".csv", ".txt"],
       "folders": [
         "../bank/IT"
       ]
