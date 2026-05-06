@@ -49,11 +49,11 @@ class DescriptionService:
 
 
 
-# unit test:
+# #Unit test:
 # instance = DescriptionService()
 
 # answer = instance.file_description("../bank/it/text.txt")
 
 # print(answer)
 
-# print(instance.detect_file_format("../bank/it/text.txt"))
+# print(instance._detect_file_format("../bank/it/text.txt"))

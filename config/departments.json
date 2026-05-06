@@ -4,7 +4,7 @@
       "dept_id": "CON",
       "name": "Contracts",
       "custom_prompt": "Extract the Company Name and Contract Number specifically.",
-      "target_extensions":[".pdf", ".py", ".docx", ".csv"],
+      "target_extensions":[".pdf", ".txt", ".docx", ".csv"],
       "folders": [
         "../bank/Contracts",
         ""

@@ -87,11 +87,11 @@ class IngestionOrchestrator:
 
     def _print_final_report(self):
         # print("\n" + "="*50)
-        # print("📊 FINAL INGESTION REPORT")
-        # print(f"🔹 Total Files Encountered:  {self.global_stats['total_scanned']}")
-        # print(f"✅ Total Files Sent to RAG: {self.global_stats['total_accepted']}")
-        # print(f"⏳ Files Skipped (Old):      {self.global_stats['ignored_by_date']}")
-        # print(f"🚫 Extension Mismatches:     {sum(self.global_stats['ignored_by_extension'].values())}")
+        # print(" FINAL INGESTION REPORT")
+        # print(f" Total Files Encountered:  {self.global_stats['total_scanned']}")
+        # print(f" Total Files Sent to RAG: {self.global_stats['total_accepted']}")
+        # print(f" Files Skipped (Old):      {self.global_stats['ignored_by_date']}")
+        # print(f" Extension Mismatches:     {sum(self.global_stats['ignored_by_extension'].values())}")
         # if self.global_stats['ignored_by_extension']:
         #     print(f"   Details: {dict(sorted(self.global_stats['ignored_by_extension'].items(), key=lambda x: x[1], reverse=True)[:5])}...")
         # print("="*50)

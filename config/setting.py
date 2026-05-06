@@ -19,8 +19,16 @@ class Setting:
     google_client = genai.Client(api_key = api_key)
 
 
+    # Performance Config
+      # def proces_single_file:
+    chunk_size=512 
+    chunk_overlap=50
+
+
     # Redis
-    bloom_filter_storage = "./data/bloom_filter_storage.bin"
+    bloom_filter_storage = "./backups/bloom_filter_storage.bin"
+
+
 
 
 

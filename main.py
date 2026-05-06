@@ -5,7 +5,11 @@ from src.bll.scanner_service import IngestionOrchestrator
 from src.bll.hash_bloom_process import HashBloomCheck
 from src.bll.models import FileOutputSchema
 from src.bll.description_service import DescriptionService
+from src.bll.node_maker import Node_maker
 
+
+from llama_index.core import SimpleDirectoryReader
+from llama_index.readers.file import PyMuPDFReader
 
 
 def main():
@@ -17,24 +21,63 @@ def main():
    
     orchestrator = IngestionOrchestrator(config_repo, redis_client)
     description_maker = DescriptionService()
+
+    
     
     file_count = 0
     for file_payload in orchestrator.stream_new_files():
         obj = FileOutputSchema(**file_payload)
-        # ----------------------------------------------------------------------------
+        # --------------------------------------------------------------------------
+        # print("file_payload: ", type(file_payload))
+
+
+
+        # print("file payload type : ", type(file_payload))
+        # print(file_payload)
+        instance = Node_maker(orchestrator.stream_new_files())
+        instance.node()
         
-        
-        
-        
 
 
 
 
-        hash_bloom_instance = HashBloomCheck(Setting.bloom_filter_storage)
-        if not hash_bloom_instance.bloom_check(file_payload['path']):
 
-            answer = description_maker.file_description(file_payload['path'])
-            print("description: ", answer)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        # hash_bloom_instance = HashBloomCheck(Setting.bloom_filter_storage)
+        # if not hash_bloom_instance.bloom_check(file_payload['path']):
+
+        #     answer = description_maker.file_description(file_payload['path'])
+        #     print("description: ", answer)
            
        
         

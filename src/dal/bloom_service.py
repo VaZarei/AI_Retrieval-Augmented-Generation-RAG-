@@ -5,7 +5,7 @@ class BloomStateService:
     def __init__(self, persist_path: str, capacity: int = 1000000, error_rate: float = 0.0001):
         self.persist_path = persist_path
         
-        # اطمینان از وجود پوشه برای ذخیره‌سازی
+       
         os.makedirs(os.path.dirname(self.persist_path), exist_ok=True)
       
 

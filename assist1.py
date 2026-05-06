@@ -1,91 +1,52 @@
-import time
-from datetime import datetime
-from typing import Optional
+# import time
+# from concurrent.futures import ProcessPoolExecutor
 
-# فرض می‌کنیم کتابخانه redis نصب است: pip install redis
-try:
-    import redis
-except ImportError:
-    print("Error: Please install redis library using 'pip install redis'")
-    exit()
+# # تابعی که پردازنده را درگیر می‌کند
+# def heavy_computation(n):
+#     print(f"Processing {n}...")
+#     result = sum(i * i for i in range(n))
+#     return result
 
-class StateManager:
-    def __init__(self, host='redis', port=6379, db=0):
-        # اتصال به دیتابیس ردیس
-        self.client = redis.Redis(host=host, port=port, db=db, decode_responses=True)
-        self.last_scan_key = "scanner:last_scan_time"
-        self.processed_files_key = "scanner:processed_files"
-
-    def get_last_scan_time(self):
-        return self.client.get(self.last_scan_key)
-
-    def set_last_scan_time(self):
-        now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        self.client.set(self.last_scan_key, now)
-        return now
-
-    def is_file_processed(self, file_path):
-        # بررسی وجود عضو در مجموعه (Set) ردیس - سرعت O(1)
-        return self.client.sismember(self.processed_files_key, file_path)
-
-    def mark_file_as_processed(self, file_path):
-        # اضافه کردن به مجموعه
-        self.client.sadd(self.processed_files_key, file_path)
-
-# --- اجرای آزمایشی (Standalone Test) ---
-
-def run_demo():
-    # ۱. اتصال (فرض بر این است که ردیس روی لوکال هاست بالا است)
-    try:
-        db = StateManager()
-        db.client.ping() # تست اتصال
-    except Exception as e:
-        print(f"Redis not found! Error: {e}")
-        return
-
-
-
-import time
-
-# فرض کن این کلاس StateManager است که بالاتر نوشتیم
-# db = StateManager() 
-
-def demo_bloom():
-    db = StateManager()
+# if __name__ == "__main__":
+#     numbers = [10_000_000, 11_000_000, 12_000_000, 33_000_000]
     
-    # فایل‌هایی که اسکنر پیدا کرده است
-    discovered_files = [
-        "/app/data/report_v1.pdf",
-        "/app/data/invoice_99.pdf",
-        "/app/data/new_research.pdf"
-    ]
+#     start_time = time.perf_counter()
 
-    print("--- FIRST SCAN ---")
-    for file in discovered_files:
-        # ۱. چک می‌کنیم آیا قبلاً در بلوم ثبت شده؟
-        if db.is_file_processed(file):
-            print(f"[SKIP] {file} already in Bloom Filter.")
-        else:
-            print(f"[PROCESS] Doing heavy work on: {file}...")
-            time.sleep(0.5) # شبیه سازی پردازش
-            
-            # ۲. بعد از پردازش، در بلوم ثبتش می‌کنیم
-            db.mark_file_as_processed(file)
-            print(f"[DONE] Registered in Bloom.")
+#     # ایجاد یک استخر از پروسه‌ها
+#     # معمولاً تعداد پروسه‌ها برابر با تعداد هسته‌های CPU شما در نظر گرفته می‌شود
+#     with ProcessPoolExecutor() as executor:
+#         # متد map تابع را روی تمام اعضای لیست اجرا می‌کند
+#         results = list(executor.map(heavy_computation, numbers))
 
-    print("\n--- SECOND SCAN (Immediately After) ---")
-    # دوباره همان فایل‌ها را چک می‌کنیم
-    for file in discovered_files:
-        if db.is_file_processed(file):
-            print(f"[WHITELIST] {file} detected by Bloom Filter. No reprocessing needed.")
-        else:
-            print(f"[ERROR] This shouldn't happen!")
+#     end_time = time.perf_counter()
+
+#     print(f"Results: {results}")
+#     print(f"Finished in {end_time - start_time:.2f} seconds")
+
+
+
+
+
+
+import asyncio
+from concurrent.futures import ProcessPoolExecutor
+import time
+
+def cpu_heavy_task(n):
+    return sum(i * i for i in range(n))
+
+async def main():
+    loop = asyncio.get_running_loop()
+    
+    # 1. ایجاد Executor
+    with ProcessPoolExecutor() as pool:
+        # 2. اجرای کار سنگین در پروسه جداگانه بدون بلاک کردن Event Loop
+        result = await loop.run_in_executor(pool, cpu_heavy_task, 10_000_000_00)
+        print(f"Result is: {result}")
 
 if __name__ == "__main__":
-    demo_bloom()
+    start= time.perf_counter()
+    asyncio.run(main())
+    end= time.perf_counter()
 
-
-
-
-
-
+    print("Time: ", end - start)
