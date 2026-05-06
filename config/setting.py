@@ -15,8 +15,13 @@ class Setting:
     #AI
     provider = "gemini"
     api_key = os.getenv("GOOGLE_API_KEY")
-    llm_model = "gemini-2.5-flash-lite"
     google_client = genai.Client(api_key = api_key)
+
+    llm_model = "gemini-2.5-flash-lite"
+    google_embed_model_name="models/gemini-embedding-001" # set vectorsize to 768
+    google_vector_size = 3072
+    google_embed_batch_size=100
+    
 
 
     # Performance Config
@@ -24,9 +29,20 @@ class Setting:
     chunk_size=512 
     chunk_overlap=50
 
-
+    # db
     # Redis
-    bloom_filter_storage = "./backups/bloom_filter_storage.bin"
+    redis_persist_path = "./backups/bloom_filter_storage.bin"
+    redis_capacity = 1000000
+    redis_error_rate = float(0.0001)
+    
+
+    # Qdrant
+    qdrant_host="qdrant"
+    qdrant_port=6333
+    qdrant_indexing_threshold = 10000
+    qdrant_collection_name = "oil_docs_collection_v1"
+    
+
 
 
 
