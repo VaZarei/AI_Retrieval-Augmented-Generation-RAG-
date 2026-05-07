@@ -5,7 +5,7 @@ from src.bll.models import FileMetaDataBV
 from src.utils.hash_util import calculate_file_hash
 from src.bll.description_service import DescriptionService
 from src.dal.bloom_service import BloomStateService
-
+from concurrent.futures import ThreadPoolExecutor
 
 
 
@@ -56,6 +56,7 @@ class FileEnrichment:
     def __init__(self):
         self.instance_DescriptionService = DescriptionService()
         self.instance_BloomStateService = BloomStateService()
+        self.node_parser = SentenceSplitter(chunk_size=512, chunk_overlap=100)
 
 
     
@@ -63,7 +64,7 @@ class FileEnrichment:
         return calculate_file_hash(path_file)
     
  
-    def process_single_file(self, payload):
+    def process_single_file1(self, payload):
         """ Making Final Metadeta befor Vectorize """
 
         
@@ -81,9 +82,9 @@ class FileEnrichment:
             nodes = node_parser.get_nodes_from_documents(documents=documents)
  
             final_nodes = []
-            for index, node in enumerate(nodes):
-    
-                metadata_obj = FileMetaDataBV(
+
+
+            common_metadata = FileMetaDataBV(
                     path=payload['path'],
                     name=payload.get('name', os.path.basename(payload['path'])),
                     dept_id=str(payload['dept_id']),
@@ -91,10 +92,15 @@ class FileEnrichment:
                     description= file_description,
                     last_modified=str(payload.get('last_modified', '')),
                     document_id= str(hash_content),
-                    chunk_id=index, 
                     content_type=payload.get('content_type', 'text'),
                     security_level=payload.get('security_level', 0),
                     access_departments=payload.get('access_departments', [])
+                )
+            for index, node in enumerate(nodes):
+    
+                metadata_obj = common_metadata.model_copy()
+                metadata_obj = FileMetaDataBV(  
+                    chunk_id=index, 
                 )
 
                 node.metadata = metadata_obj.model_dump()
@@ -111,8 +117,58 @@ class FileEnrichment:
 
             return []
     
+    def process_single_file(self, payload):
+        
+        
+        path = payload['path']
+        
+        try:
+            
+            with ThreadPoolExecutor(max_workers=4) as executer:
+                future_hash = executer.submit(self._making_hash, path)
+                future_desc = executer.submit(self.instance_DescriptionService.file_description, path)
 
+                hash_content = future_hash.result()
+                file_description = future_desc.result()
+            
+           
+            common_metadata = {
+                "path": path,
+                "name": payload.get('name', os.path.basename(path)),
+                "dept_id": str(payload['dept_id']),
+                "extension": payload.get('extension', os.path.splitext(path)[1]),
+                "description": file_description,
+                "last_modified": str(payload.get('last_modified', '')),
+                "document_id": str(hash_content),
+                "content_type": payload.get('content_type', 'text'),
+                "security_level": payload.get('security_level', 0),
+                "access_departments": payload.get('access_departments', [str(payload['dept_id'])])
+            }
 
+          
+            
+            reader = SimpleDirectoryReader(input_files=[path], encoding="utf-8")
+            documents = reader.load_data()
+            nodes = self.node_parser.get_nodes_from_documents(documents=documents)
 
+            final_nodes = []
+            
+           
+            for index, node in enumerate(nodes):
+      
+                node_meta = common_metadata.copy()
+                node_meta["chunk_id"] = index
+                
+       
+                node.metadata = node_meta
+                node.excluded_embed_metadata_keys = ['path', 'chunk_id', 'last_modified']
+                
+                final_nodes.append(node)
 
+            self.instance_BloomStateService.add_hash(hash_content)
 
+            return final_nodes
+
+        except Exception as e:
+            print(f"Error processing {path}: {str(list(e.__traceback__))}")
+            return []

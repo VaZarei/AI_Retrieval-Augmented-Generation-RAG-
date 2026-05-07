@@ -17,6 +17,7 @@ def get_batches(file_generator, batch_size):
 
         hash_file_code = making_hash(file['path'])
         hash_check_bool = instance_BloomStateService.is_already_processed(hash_file_code)
+        
         if not hash_check_bool:
             print("has not been reserved...")
             batch.append(file)
