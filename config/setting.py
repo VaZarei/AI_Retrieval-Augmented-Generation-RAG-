@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 import os
 from google import genai
-
+import qdrant_client
 
 load_dotenv()
 
@@ -44,7 +44,9 @@ class Setting:
     qdrant_port=6333
     qdrant_indexing_threshold = 10000
     qdrant_collection_name = "oil_docs_collection_v1"
-    
+    qdrant_vector_size = google_vector_size
+
+    qdrantclient = qdrant_client.QdrantClient(host=qdrant_host, port=qdrant_port)
 
 
 

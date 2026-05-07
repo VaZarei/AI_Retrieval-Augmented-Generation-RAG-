@@ -18,7 +18,7 @@ class NodeMaker:
 
         with ProcessPoolExecutor(max_workers=os.cpu_count()) as executor:
             for batch in file_batches:
-                
+                print("\n\nbatch: ", batch)
                 results = executor.map(enrichment_service.process_single_file, batch)
                 
                 for file_nodes in results:

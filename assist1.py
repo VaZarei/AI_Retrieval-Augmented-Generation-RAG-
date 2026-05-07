@@ -1,52 +1,74 @@
-# import time
-# from concurrent.futures import ProcessPoolExecutor
-
-# # تابعی که پردازنده را درگیر می‌کند
-# def heavy_computation(n):
-#     print(f"Processing {n}...")
-#     result = sum(i * i for i in range(n))
-#     return result
-
-# if __name__ == "__main__":
-#     numbers = [10_000_000, 11_000_000, 12_000_000, 33_000_000]
-    
-#     start_time = time.perf_counter()
-
-#     # ایجاد یک استخر از پروسه‌ها
-#     # معمولاً تعداد پروسه‌ها برابر با تعداد هسته‌های CPU شما در نظر گرفته می‌شود
-#     with ProcessPoolExecutor() as executor:
-#         # متد map تابع را روی تمام اعضای لیست اجرا می‌کند
-#         results = list(executor.map(heavy_computation, numbers))
-
-#     end_time = time.perf_counter()
-
-#     print(f"Results: {results}")
-#     print(f"Finished in {end_time - start_time:.2f} seconds")
-
-
-
-
-
-
 import asyncio
-from concurrent.futures import ProcessPoolExecutor
+import multiprocessing
 import time
+from concurrent.futures import ProcessPoolExecutor
 
-def cpu_heavy_task(n):
-    return sum(i * i for i in range(n))
+# --- بخش اول: پردازش سنگین (CPU-bound) ---
+def chunk_document(doc_id, content):
+    """
+    این تابع در یک پروسس جداگانه اجرا می‌شود تا GIL را دور بزند.
+    عملیات Chunking و تمیزکاری متن اینجا انجام می‌شود.
+    """
+    print(f"DEBUG: Processing doc {doc_id} in a separate process...")
+    # شبیه‌سازی کار سنگین CPU
+    chunks = [content[i:i+100] for i in range(0, len(content), 100)]
+    time.sleep(0.5) 
+    return chunks
 
-async def main():
-    loop = asyncio.get_running_loop()
+# --- بخش دوم: ارتباط با محیط بیرون (I/O-bound) ---
+async def get_embedding_from_api(chunk):
+    """
+    ارسال درخواست به مدل هوش مصنوعی به صورت غیرمسدودکننده.
+    """
+    # شبیه‌سازی درخواست شبکه
+    await asyncio.sleep(0.1)
+    return [0.12, 0.45, 0.88] # خروجی فرضی Embedding
+
+async def worker(queue, doc_id):
+    """
+    یک Worker که به صورت Async کار می‌کند.
+    """
+    while True:
+        chunk = await queue.get()
+        try:
+            embedding = await get_embedding_from_api(chunk)
+            # اینجا نتیجه در Vector Database ذخیره می‌شود
+            # await vector_db.save(doc_id, chunk, embedding)
+        finally:
+            queue.task_done()
+
+# --- بخش سوم: مدیریت کل جریان (Orchestrator) ---
+async def run_pipeline(documents):
+    # ۱. ایجاد یک Queue برای مدیریت تکه‌ها (Backpressure)
+    queue = asyncio.Queue(maxsize=50)
     
-    # 1. ایجاد Executor
-    with ProcessPoolExecutor() as pool:
-        # 2. اجرای کار سنگین در پروسه جداگانه بدون بلاک کردن Event Loop
-        result = await loop.run_in_executor(pool, cpu_heavy_task, 10_000_000_00)
-        print(f"Result is: {result}")
+    # ۲. ایجاد پروسس پول برای بخش محاسباتی
+    loop = asyncio.get_running_loop()
+    executor = ProcessPoolExecutor(max_workers=multiprocessing.cpu_count())
+
+    # ۳. استارت زدن مصرف‌کننده‌ها (Consumers)
+    workers = [asyncio.create_task(worker(queue, i)) for i in range(5)]
+
+    # ۴. فرآیند اصلی
+    for doc_id, content in documents.items():
+        # سپردن کار سنگین به Multiprocessing و دریافت نتیجه به صورت Async
+        chunks = await loop.run_in_executor(executor, chunk_document, doc_id, content)
+        
+        for c in chunks:
+            # قرار دادن در صف برای پردازش شبکه (Embedding)
+            # اگر صف پر باشد، اینجا منتظر می‌ماند (Backpressure)
+            await queue.put(c)
+
+    # ۵. صبر برای اتمام تمام کارها
+    await queue.join()
+    for w in workers:
+        w.cancel()
+    executor.shutdown()
 
 if __name__ == "__main__":
-    start= time.perf_counter()
-    asyncio.run(main())
-    end= time.perf_counter()
-
-    print("Time: ", end - start)
+    # دیتای فرضی
+    fake_docs = {i: "This is a very long text... " * 100 for i in range(10)}
+    
+    start = time.perf_counter()
+    asyncio.run(run_pipeline(fake_docs))
+    print(f"Pipeline finished in {time.perf_counter() - start:.2f} seconds.")

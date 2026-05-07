@@ -3,9 +3,13 @@ import qdrant_client
 from config.setting import Setting
 
 
-def qdrant_get_or_create_collection(client, collection_name, vector_size, indexing_threshold):
+def qdrant_collection_status():
     """Checking if the collection exists or not"""
-
+    client = Setting.qdrantclient
+    collection_name = Setting.qdrant_collection_name
+    vector_size = Setting.qdrant_vector_size
+    indexing_threshold = Setting.qdrant_indexing_threshold 
+    
     try:
         collections = client.get_collections().collections
         exists = any(c.name == collection_name for c in collections)
