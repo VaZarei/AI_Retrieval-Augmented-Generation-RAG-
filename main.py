@@ -10,6 +10,16 @@ from src.bll.node_maker import NodeMaker
 from llama_index.core import SimpleDirectoryReader
 from llama_index.readers.file import PyMuPDFReader
 import time
+from engin.chat_engine import OilCompanyChatEngine
+import logging
+
+logging.basicConfig(level=logging.WARNING)
+
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+logging.getLogger("urllib3").setLevel(logging.WARNING)
+logging.getLogger("qdrant_client").setLevel(logging.WARNING)
+# logging.basicConfig(level=logging.ERROR)
 
 def main():
     start = time.perf_counter()
@@ -27,9 +37,6 @@ def main():
 
 
 
-
-
-
     end = time.perf_counter()
     runtime_= end-start
     print(f"Processed Time : {runtime_}")
@@ -37,7 +44,27 @@ def main():
         f.write(f"Time: {runtime_}")
         
 
+
+
+
+
+   
+
     
+
+        
     
 if __name__ == "__main__":
-    main()
+    # main()
+
+        # ۱. ساخت موتور چت (فقط یک‌بار در ابتدای برنامه)
+    engine = OilCompanyChatEngine()
+
+    # ۲. هر جا لازم بود فقط بپرسید
+    user_query = "what happenf at the dinner time ?"
+    user_department = "IT"
+
+    result = engine.ask(user_query, user_department)
+
+    print(f"Answer: {result['answer']}")
+    # print(f"📍 Sources: {result['sources']}") 

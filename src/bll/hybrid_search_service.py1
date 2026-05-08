@@ -1,0 +1,49 @@
+from llama_index.embeddings.google import GeminiEmbedding
+from qdrant_client.http import models
+from config.setting import Setting
+
+
+class HybridSearchService(Setting):
+    def __init__(self):
+        self.client = self.qdrantclient
+        self.collection_name = self.qdrant_collection_name
+        self.embed_model = GeminiEmbedding(self.google_embed_model_name)
+
+    def search(self, query_text, user_dept, top_k=5):
+        # ۱. تولید بردار از سوال کاربر
+        query_vector = self.embed_model.get_query_embedding(query_text)
+
+        # ۲. فیلتر امنیتی بر اساس استراکچر شما
+        # چک می‌کند که دپارتمان کاربر در لیست access_departments باشد
+        security_filter = models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="access_departments",
+                    match=models.MatchAny(any=[str(user_dept)])
+                )
+            ]
+        )
+
+        # ۳. اجرای جستجوی ترکیبی (Hybrid)
+        search_result = self.client.query_points(
+            collection_name=self.collection_name,
+            prefetch=[
+                # مسیر اول: جستجوی معنایی (Semantic)
+                models.Prefetch(
+                    query=query_vector,
+                    limit=top_k,
+                    filter=security_filter
+                ),
+                # مسیر دوم: جستجوی کلمات کلیدی (Keyword) روی فیلد text
+                models.Prefetch(
+                    query=query_text,
+                    using="text", 
+                    limit=top_k,
+                    filter=security_filter
+                ),
+            ],
+            # ترکیب هوشمند نتایج هر دو مسیر
+            query=models.FusionQuery(fusion=models.Fusion.RRF)
+        )
+
+        return [hit.payload for hit in search_result.points]
