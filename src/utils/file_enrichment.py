@@ -108,16 +108,20 @@ class FileEnrichment:
 
                 node.metadata = {
                         **common_metadata,
-                        "chunk_id": index
+                        "chunk_id": index,
+                        "text": node.text
+                        
                     }
                 node.excluded_embed_metadata_keys = ['path', 'chunk_id', 'last_modified']
-                
+              
+            
                 final_nodes.append(node)
 
             self.instance_BloomStateService.add_hash(hash_content)
-
+             
+            
             return final_nodes
-
+            
         except Exception as e:
-            print(f"Error processing {path}: {str(list(e.__traceback__))}")
+            print(f"Error processing {path}: {e}")
             return []
