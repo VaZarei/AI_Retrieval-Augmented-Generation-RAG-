@@ -15,7 +15,7 @@
       "dept_id": "FIN",
       "name": "Finance",
       "custom_prompt": "Focus on Document ID and Expense Title.",
-      "target_extensions":[".pdf", ".py", ".docx"],
+      "target_extensions":[".pdf", ".py", ".docx", ".txt"],
       "folders": [
         "../bank/Finance"
       ]
@@ -24,7 +24,7 @@
       "dept_id": "SEC",
       "name": "Security",
       "custom_prompt": "Identify the Location/Zone and the Count/Quantity.",
-      "target_extensions":[".pdf", ".py", ".docx"],
+      "target_extensions":[".pdf", ".py", ".docx", ".txt"],
       "folders": [
         ""
       ]
