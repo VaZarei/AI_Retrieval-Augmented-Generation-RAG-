@@ -8,7 +8,7 @@ import google.generativeai as genai
 from config.setting import Setting
 
 
-class RagEngine(Setting):
+class InteractRagEngine(Setting):
 
     def __init__(self):
 
@@ -61,23 +61,25 @@ class RagEngine(Setting):
         # -------------------------
 
         prompt = f"""
-You are an expert assistant at the Oil Company.
+                You are an expert assistant at the Oil Company.
+                and you are going to help employees to find their question among documents.
 
-Rules:
-- Answer only from provided context.
-- Keep continuity with previous conversation.
-- If answer does not exist in context say:
-  "I could not find this information."
+                Rules:
+                
+                - full passage and knowledge in second line.
+                - Keep continuity with previous conversation.
+                - If answer does not exist in context say: "these are close to the answer: 'provide the close answer'."
 
-Conversation History:
-{conversation_history}
+                
+                Conversation History:
+                {conversation_history}
 
-Context:
-{combined_context}
+                Context:
+                {combined_context}
 
-Current User Question:
-{query}
-"""
+                Current User Question:
+                {query}
+                """
 
         response = self.model.generate_content(
             prompt

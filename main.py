@@ -1,3 +1,6 @@
+import time
+import logging
+
 from config.setting import Setting
 from src.dal.config_repository import ConfigRepository
 from src.dal.redis_client import RedisStateClient
@@ -9,10 +12,10 @@ from src.bll.node_maker import NodeMaker
 
 from llama_index.core import SimpleDirectoryReader
 from llama_index.readers.file import PyMuPDFReader
-import time
-from engin.chat_engine import OilCompanyChatEngine
-import logging
-from engin.interact_chat import interact_chat
+
+from engin.single_chat_engin import SingleChatEngine
+from engin.intract_chat_engin import InteractChatEngine
+from engin.selection_type_chat import SelectionTypeChat
 
 
 logging.basicConfig(level=logging.WARNING)
@@ -25,14 +28,9 @@ logging.getLogger("qdrant_client").setLevel(logging.WARNING)
 def main():
     start = time.perf_counter()
 
-
     redis_client = RedisStateClient()
     config_repo = ConfigRepository(Setting.config_path)
-    
-    
-   
     orchestrator = IngestionOrchestrator(config_repo, redis_client)
-
     instance = NodeMaker(orchestrator.stream_new_files())
     instance.node()
 
@@ -59,7 +57,17 @@ if __name__ == "__main__":
     start = time.perf_counter()
     main()
 
-    interact_chat()
+
+    # to single ask:
+    # instance = SingleChatEngine()
+    # instance.single_ask(user_dept="IT")
+
+    # to Inractive Chat:
+    # instance = InteractChatEngine()
+    # instance.interact_chat(user_dept="IT")
+
+    instance = SelectionTypeChat()
+    instance.chat_type('interactive', user_dept='IT')   # single / interactive
 
 
 

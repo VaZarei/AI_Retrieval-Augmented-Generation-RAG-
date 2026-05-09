@@ -1,13 +1,13 @@
 from src.bll.hybrid_search_service import HybridSearchService
-from engin.rag_engin import RagEngine
+from engin.single_rag_engin import SingleRagEngine
 from config.setting import Setting
 
 
 
-class OilCompanyChatEngine(Setting):
+class SingleChatEngine(Setting):
     def __init__(self):
         self.search_service = HybridSearchService()
-        self.rag_engine = RagEngine()
+        self.rag_engine = SingleRagEngine()
 
     def ask(self, query, user_dept):
 
@@ -20,6 +20,16 @@ class OilCompanyChatEngine(Setting):
             return "No access or no data found"
 
         return self.rag_engine.generate_answer(query, contexts)
+    
+
+    def single_ask(self, user_dept):
+        print("Hi, I am ready for single question.\n\n")
+        query = input("Question: ")
+
+        return(print(self.ask(query, user_dept)))
+
+
+        
     
 
 

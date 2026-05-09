@@ -3,7 +3,7 @@ from config.setting import Setting
 import json
 
 
-class RagEngine(Setting):
+class SingleRagEngine(Setting):
 
     def __init__(self):
         genai.configure(api_key=self.api_key)
@@ -15,14 +15,10 @@ class RagEngine(Setting):
 
         for c in contexts:
 
-            # اگر text مستقیم نبود
             if "text" in c:
                 texts.append(c["text"])
 
-            # # (LlamaIndex)
-            # elif "_node_content" in c:
-            #     node = json.loads(c["_node_content"])
-            #     texts.append(node.get("text", ""))
+           
 
         combined_context = "\n\n---\n\n".join(texts)
         
