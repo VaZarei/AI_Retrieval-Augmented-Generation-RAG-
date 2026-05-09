@@ -62,13 +62,13 @@ if __name__ == "__main__":
 
     # ۲. هر جا لازم بود فقط بپرسید
     # user_query = "any location mentioned in the documents? "
-    user_query = " any document with : Vahid, if yes  what's it about? "
+    user_query = "integrated circuit"
     user_department = "IT"
 
     result = engine.ask(user_query, user_department)
 
     print(f"Answer: {result}")
-    # print(f"📍 Sources: {result['sources']}") 
+    
 
 
 

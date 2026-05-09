@@ -23,6 +23,7 @@ class NodeMaker:
                 
                 for file_nodes in results:
                     if file_nodes:
+                        # print(file_nodes.__doc__
                         node_accumulator.extend(file_nodes)
                         
                     

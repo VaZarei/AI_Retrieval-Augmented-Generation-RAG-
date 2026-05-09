@@ -112,7 +112,12 @@ class FileEnrichment:
                         "text": node.text
                         
                     }
-                node.excluded_embed_metadata_keys = ['path', 'chunk_id', 'last_modified']
+                node.excluded_embed_metadata_keys = [
+                    'path',
+                    'chunk_id',
+                    'last_modified']
+
+              
               
             
                 final_nodes.append(node)
