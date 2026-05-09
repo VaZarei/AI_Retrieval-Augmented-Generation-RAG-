@@ -5,11 +5,18 @@ from config.setting import Setting
 
 
 class OilCompanyChatEngine(Setting):
+
     def __init__(self):
+
         self.search_service = HybridSearchService()
         self.rag_engine = RagEngine()
 
-    def ask(self, query, user_dept):
+    def ask(
+            self,
+            query,
+            user_dept,
+            chat_history=None
+    ):
 
         contexts = self.search_service.search(
             query_text=query,
@@ -19,4 +26,8 @@ class OilCompanyChatEngine(Setting):
         if not contexts:
             return "No access or no data found"
 
-        return self.rag_engine.generate_answer(query, contexts)
+        return self.rag_engine.generate_answer(
+            query=query,
+            contexts=contexts,
+            chat_history=chat_history or []
+        )

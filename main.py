@@ -12,6 +12,8 @@ from llama_index.readers.file import PyMuPDFReader
 import time
 from engin.chat_engine import OilCompanyChatEngine
 import logging
+from engin.interact_chat import interact_chat
+
 
 logging.basicConfig(level=logging.WARNING)
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -57,18 +59,10 @@ if __name__ == "__main__":
     start = time.perf_counter()
     main()
 
-        # ۱. ساخت موتور چت (فقط یک‌بار در ابتدای برنامه)
-    engine = OilCompanyChatEngine()
+    interact_chat()
 
-    # ۲. هر جا لازم بود فقط بپرسید
-    # user_query = "any location mentioned in the documents? "
-    user_query = "integrated circuit"
-    user_department = "IT"
 
-    result = engine.ask(user_query, user_department)
 
-    print(f"Answer: {result}")
-    
 
 
 

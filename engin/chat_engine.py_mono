@@ -1,0 +1,46 @@
+from src.bll.hybrid_search_service import HybridSearchService
+from engin.rag_engin import RagEngine
+from config.setting import Setting
+
+
+
+class OilCompanyChatEngine(Setting):
+    def __init__(self):
+        self.search_service = HybridSearchService()
+        self.rag_engine = RagEngine()
+
+    def ask(self, query, user_dept):
+
+        contexts = self.search_service.search(
+            query_text=query,
+            user_dept=user_dept
+        )
+
+        if not contexts:
+            return "No access or no data found"
+
+        return self.rag_engine.generate_answer(query, contexts)
+    
+
+
+
+
+
+
+
+
+
+
+    """ goes to main.py for mono realation no Memory
+    
+        engine = OilCompanyChatEngine()
+
+    # ۲. هر جا لازم بود فقط بپرسید
+    # user_query = "any location mentioned in the documents? "
+    user_query = "integrated circuit"
+    user_department = "IT"
+
+    result = engine.ask(user_query, user_department)
+
+    print(f"Answer: {result}")
+    """
